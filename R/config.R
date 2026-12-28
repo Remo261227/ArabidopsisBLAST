@@ -15,7 +15,14 @@ detect_blast_bin <- function() {
   exe <- Sys.which("blastn")
   if (nzchar(exe)) return(dirname(normalizePath(exe, winslash = "/")))
   exe_name <- paste0("blastn", if (.Platform$OS.type == "windows") ".exe" else "")
-  candidates <- c("D:/Program Files/TBtool/TBtools/bin", "/usr/local/bin", "/usr/bin")
+  # 便携打包版：BLAST+ 放在程序目录旁的 runtime/blast（或 blast）
+  candidates <- c(
+    file.path(APP_ROOT, "runtime", "blast"),
+    file.path(dirname(APP_ROOT), "runtime", "blast"),
+    file.path(APP_ROOT, "blast"),
+    file.path(dirname(APP_ROOT), "blast"),
+    "D:/Program Files/TBtool/TBtools/bin", "/usr/local/bin", "/usr/bin"
+  )
   hit <- candidates[file.exists(file.path(candidates, exe_name))]
   if (length(hit)) return(hit[1])
   stop("未找到 NCBI BLAST+。请把 blastn 加入 PATH，或设置环境变量 BLAST_BIN 指向 BLAST+ 的 bin 目录。")

@@ -79,5 +79,12 @@ Rscript run.R
 ## 已知限制
 
 - 内置库只有 TAIR10.1 基因组；CDS / 蛋白库需自建或后续补充。
-- 依赖本机 R、shiny 和 BLAST+，尚未打包成独立 exe。
+- 源码运行需本机 R、shiny 和 BLAST+；Windows 用户可直接下载 Release 中的便携包 `ArabidopsisBLAST-v1.1.0-win-x64.zip`，解压后双击 `ArabidopsisBLAST.bat` 即可，无需另装 R 或 BLAST+。
+- 便携包已内置裁剪版 R 4.6.1（含 shiny、Biostrings、jsonlite、htmltools 及依赖）与 NCBI BLAST+ 2.12.0（6 个程序 + 运行库），以及 TAIR10.1 基因组索引与基因注释缓存。
 - 运行方式为本机 Shiny 服务，不是 Electron 桌面窗口。
+
+## Windows 便携包
+
+- 解压后保持目录完整，双击根目录的 `ArabidopsisBLAST.bat`，会自动启动本地服务并打开浏览器（`http://127.0.0.1:7788`）。
+- 启动脚本会设置 `R_HOME`、`BLAST_BIN` 并把 `runtime\R\bin\x64`、`runtime\blast` 加入 `PATH`；`R/config.R` 也会优先探测程序目录下的 `runtime/blast`（或 `blast`）。
+- 安装路径可以包含空格（已在含空格路径下实测自检 8 项全绿）。

@@ -194,13 +194,15 @@ run_blast_search <- function(db, records, opts) {
   if (is.na(opts$hsps) || opts$hsps < 1 || opts$hsps > 100) stop("请核对比对参数。")
   if (!nrow(records)) stop("请先输入查询序列。")
 
-  qfile <- tempfile(pattern = "ath_q_", fileext = ".fa")
+  # 查询文件写在库目录内并用相对文件名，避免安装路径含空格时 Windows 下参数被截断
+  qname <- paste0(".ath_q_", paste0(sample(c(letters, 0:9), 10, replace = TRUE), collapse = ""), ".fa")
+  qfile <- file.path(db$dir, qname)
   on.exit(unlink(qfile), add = TRUE)
   qlines <- as.vector(rbind(paste0(">Q", seq_len(nrow(records))), records$seq))
   writeLines(qlines, qfile, useBytes = TRUE)
 
   exe <- blast_exe(tool)
-  args <- c("-db", "ref", "-query", shQuote(qfile), "-num_threads", as.character(blast_threads()),
+  args <- c("-db", "ref", "-query", qname, "-num_threads", as.character(blast_threads()),
             "-outfmt", shQuote(.blast_fmt),
             "-evalue", format(opts$evalue, scientific = TRUE, trim = TRUE),
             "-max_target_seqs", as.character(opts$targets),
@@ -312,7 +314,7 @@ make_custom_db <- function(src_path, orig_name, protein = FALSE, name = "") {
     file.copy(src_path, input, overwrite = TRUE)
   }
   exe <- blast_exe("makeblastdb")
-  args <- c("-in", shQuote(input), "-dbtype", if (protein) "prot" else "nucl",
+  args <- c("-in", "input.fa", "-dbtype", if (protein) "prot" else "nucl",
             "-title", key, "-out", "ref", "-parse_seqids", "-blastdb_version", "4")
   res <- run_proc(exe, args, wd = stage)
   warn <- gsub("\\r", "", paste(res$err, res$out, collapse = "\n"))
