@@ -1,0 +1,11 @@
+# Generated BLAST databases and annotation caches
+db/ath_genome/
+db/custom/
+db/*.rds
+data/*.rds
+
+# Local backups and R session files
+backups/
+.Rhistory
+.RData
+.Rproj.user/
